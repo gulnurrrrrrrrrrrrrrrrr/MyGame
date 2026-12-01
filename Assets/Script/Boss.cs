@@ -13,10 +13,26 @@ public class Boss : MonoBehaviour
     public float arenaLeft = -8f;
     public float arenaRight = 8f;
     public float rainY = 7f;
-    public float baseAngle = 180f;     
+    public float baseAngle = 180f;
+    public AudioClip hitClip;
+    public AudioClip rainWarnClip;
+    public AudioClip fanClip;
+
+    [Header("Difficulty (phase 1 / phase 2 = below half HP)")]
+    public float startDelay = 1.2f;
+    public float pausePhase1 = 1.3f, pausePhase2 = 0.6f;   // rest between attacks
+    public float rainWarnTime = 0.75f;                       // how long the red warning shows
+    public int rainPhase1 = 3, rainPhase2 = 5;
+    public int fanPhase1 = 5, fanPhase2 = 7;
+    public float spreadPhase1 = 35f, spreadPhase2 = 55f;
+    public float fireballSpeed = 7.5f;
+    public int burstPhase1 = 3, burstPhase2 = 5;              // aimed shots in a row
+    public float burstGap = 0.18f;
 
     int hp;
+    Transform player;
     SpriteRenderer sr;
+    HitFlash flash;
 
     bool Phase2 => hp <= maxHp / 2;
 
@@ -24,36 +40,43 @@ public class Boss : MonoBehaviour
     {
         hp = maxHp;
         sr = GetComponent<SpriteRenderer>();
+        flash = GetComponent<HitFlash>();
+        if (flash == null) flash = gameObject.AddComponent<HitFlash>();
         hpBar.maxValue = maxHp;
         hpBar.value = hp;
+        var p = FindFirstObjectByType<Player2D>();
+        if (p != null) player = p.transform;
         StartCoroutine(AttackLoop());
     }
 
     IEnumerator AttackLoop()
     {
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(startDelay);
         while (true)
         {
             yield return FireRain();
-            yield return new WaitForSeconds(Phase2 ? 1f : 2.5f);
+            yield return new WaitForSeconds(Phase2 ? pausePhase2 : pausePhase1);
             FireFan();
-            yield return new WaitForSeconds(Phase2 ? 1f : 2.5f);
+            yield return new WaitForSeconds(Phase2 ? pausePhase2 : pausePhase1);
+            yield return AimedBurst();
+            yield return new WaitForSeconds(Phase2 ? pausePhase2 : pausePhase1);
         }
     }
 
     IEnumerator FireRain()
     {
-        int count = Phase2 ? 4 : 2;
+        int count = Phase2 ? rainPhase2 : rainPhase1;
         float[] xs = new float[count];
         GameObject[] marks = new GameObject[count];
 
         for (int i = 0; i < count; i++)
         {
-            xs[i] = Random.Range(arenaLeft, arenaRight);
+            // the first drop always falls where the player stands
+            xs[i] = (i == 0 && player != null) ? Mathf.Clamp(player.position.x, arenaLeft, arenaRight) : Random.Range(arenaLeft, arenaRight);
             marks[i] = Instantiate(warningPrefab, new Vector3(xs[i], 0f, 0f), Quaternion.identity);
         }
 
-        yield return new WaitForSeconds(1f);   
+        yield return new WaitForSeconds(rainWarnTime);
 
         for (int i = 0; i < count; i++)
         {
@@ -64,8 +87,8 @@ public class Boss : MonoBehaviour
 
     void FireFan()
     {
-        int count = Phase2 ? 5 : 3;
-        float spread = Phase2 ? 50f : 30f;
+        int count = Phase2 ? fanPhase2 : fanPhase1;
+        float spread = Phase2 ? spreadPhase2 : spreadPhase1;
 
         for (int i = 0; i < count; i++)
         {
@@ -74,22 +97,58 @@ public class Boss : MonoBehaviour
             Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
             Fireball f = Instantiate(fireballPrefab, transform.position, Quaternion.identity);
-            f.velocity = dir * 5f;
+            f.velocity = dir * fireballSpeed;
+        }
+    }
+
+    // quick shots straight at the player
+    IEnumerator AimedBurst()
+    {
+        int count = Phase2 ? burstPhase2 : burstPhase1;
+        for (int i = 0; i < count; i++)
+        {
+            if (player == null) yield break;
+            Vector2 dir = ((Vector2)player.position - (Vector2)transform.position).normalized;
+            Fireball f = Instantiate(fireballPrefab, transform.position, Quaternion.identity);
+            f.velocity = dir * (fireballSpeed + 1.5f);
+            yield return new WaitForSeconds(burstGap);
         }
     }
 
     public void TakeHit()
     {
+        if (hp <= 0) return;
         hp--;
         hpBar.value = hp;
-        StartCoroutine(Flash());
-        if (hp <= 0) SceneManager.LoadScene("Win");
+        SfxHub.Play(hitClip);
+        flash.Flash();
+        if (hp <= 0)
+        {
+            SfxHub.Death();
+            DeathRoutine();
+            return;
+        }
+        CameraShake.Shake(0.15f, 0.1f);   // a normal hit: small shake
+        HitStop.Freeze(0.05f);
     }
 
-    IEnumerator Flash()
+    // Big event, big effect: explosion and a strong shake, then the Win scene.
+    void DeathRoutine()
     {
-        sr.color = Color.red;
-        yield return new WaitForSeconds(0.1f);
-        sr.color = Color.white;
+        StopAllCoroutines();   // no more attacks
+        StartCoroutine(LoadWinLater());
+    }
+
+    IEnumerator LoadWinLater()
+    {
+        JuiceFx.BossDeath(transform.position);
+        CameraShake.Shake(0.4f, 0.3f);
+        HitStop.Freeze(0.08f);
+        yield return new WaitForSecondsRealtime(0.1f);
+        sr.enabled = false;
+        foreach (var c in GetComponents<Collider2D>()) c.enabled = false;
+        yield return new WaitForSecondsRealtime(JuiceSwitch.On ? 1f : 0f);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Win");
     }
 }

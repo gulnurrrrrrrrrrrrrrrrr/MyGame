@@ -4,8 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class Player2D : MonoBehaviour
 {
-    public float speed = 7f;
-    public float jumpForce = 12f;
+    [SerializeField] private PlayerStats playerStats;
     public Animator gateAnimator;
     public AudioClip jumpClip;
 
@@ -15,6 +14,7 @@ public class Player2D : MonoBehaviour
     Shooter shooter;
     Health health;
     AudioSource src;
+    Collider2D col;
 
     Vector2 move;
     float facing = 1f;
@@ -34,11 +34,31 @@ public class Player2D : MonoBehaviour
         shooter = GetComponent<Shooter>();
         health = GetComponent<Health>();
         src = GetComponent<AudioSource>();
+        col = GetComponent<Collider2D>();
+        if (health != null && playerStats != null)
+{
+    health.Configure(
+        playerStats.maxHealth,
+        playerStats.startingHealth
+    );
+}
+
+if (shooter != null && playerStats != null)
+{
+    shooter.Configure(playerStats);
+}
     }
 
     void Start()
     {
         coinsTotal = GameObject.FindGameObjectsWithTag("Coin").Length;
+
+        if (LevelLoader.Instance != null &&
+            LevelLoader.Instance.Data != null &&
+            LevelLoader.Instance.Data.requiredCoins > 0)
+        {
+            coinsTotal = LevelLoader.Instance.Data.requiredCoins;
+        }
     }
 
     public void OnMove(InputValue value) { move = value.Get<Vector2>(); }
@@ -47,9 +67,16 @@ public class Player2D : MonoBehaviour
     {
         if (onGround)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            onGround = false;
-            if (src != null && jumpClip != null) src.PlayOneShot(jumpClip);
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                playerStats.jumpForce
+            ); onGround = false;
+            JuiceFx.Dust(Feet);
+            if (src != null && jumpClip != null)
+            {
+                src.pitch = Random.Range(0.92f, 1.08f);
+                src.PlayOneShot(jumpClip);
+            }
         }
     }
 
@@ -67,18 +94,25 @@ public class Player2D : MonoBehaviour
         else if (move.x < -0.01f) { sr.flipX = true; facing = -1f; }
 
         if (transform.position.y < -10f)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        {
+            if (health != null) health.Die();
+            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 
     void FixedUpdate()
     {
-        rb.linearVelocity = new Vector2(move.x * speed, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(
+            move.x * playerStats.moveSpeed,
+            rb.linearVelocity.y
+        );
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Coin"))
         {
+            JuiceFx.Coin(other.transform.position);
             Destroy(other.gameObject);
             coins++;
             if (health != null) health.PlayPickup();
@@ -89,8 +123,17 @@ public class Player2D : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D other)
     {
-        if (other.gameObject.CompareTag("Ground")) onGround = true;
+        if (other.gameObject.CompareTag("Ground"))
+        {
+            // landing dust only after a real fall, not when walking onto a block
+            if (!onGround && other.relativeVelocity.y > 4f) JuiceFx.Dust(Feet);
+            onGround = true;
+        }
     }
+
+    Vector3 Feet => col != null
+        ? new Vector3(transform.position.x, col.bounds.min.y, 0f)
+        : transform.position;
 
     void OnCollisionStay2D(Collision2D other)
     {
@@ -101,5 +144,25 @@ public class Player2D : MonoBehaviour
     void OnCollisionExit2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Ground")) onGround = false;
+    }
+    public void ApplyStats(PlayerStats stats)
+    {
+        if (stats == null)
+            return;
+
+        playerStats = stats;
+
+        if (health != null)
+        {
+            health.Configure(
+                playerStats.maxHealth,
+                playerStats.startingHealth
+            );
+        }
+
+        if (shooter != null)
+        {
+            shooter.Configure(playerStats);
+        }
     }
 }

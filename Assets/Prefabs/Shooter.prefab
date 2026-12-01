@@ -231,7 +231,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6541052378821883459, guid: 2dde288377516ce488c77bb4fb3f7c7f, type: 3}
+  m_Sprite: {fileID: 7237517497663130489, guid: d327726b836d54b4fa5c0ee21507d2c9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -279,8 +279,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0}
-    oldSize: {x: 1.76, y: 2}
+    pivot: {x: 0.47, y: 0.125}
+    oldSize: {x: 2.4615386, y: 2.4615386}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -346,7 +346,7 @@ AudioSource:
   m_GameObject: {fileID: 5286016300787738448}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -3381292536572917631, guid: 1db6f7beb047ba747a324db26b89cf32, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -468,17 +468,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShooterAI
   spriteFacesRight: 1
   warnColor: {r: 1, g: 0, b: 0, a: 1}
-  warnClip: {fileID: 0}
-  damage: 1
+  warnClip: {fileID: 8300000, guid: 2302e41f04e5baa42aa6b312d38f7ea4, type: 3}
+  enemyStats: {fileID: 11400000, guid: 80f85e1c2a02c7544884f18890ee6e51, type: 2}
   stateLabel: {fileID: 0}
-  preferredDistance: 5
-  distanceBand: 0.7
-  moveSpeed: 2
-  loseTime: 2
+  points: []
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  edgeCheckForward: 0.6
+  edgeCheckDown: 1.5
   leftLimit: {fileID: 0}
   rightLimit: {fileID: 0}
-  aimTime: 0.6
-  cooldown: 1.5
   shotSpeed: 5
   shotPrefab: {fileID: 5605742500792747223, guid: ac1ad1d4ddde46f4f946531e81d48b1f, type: 3}
   muzzle: {fileID: 1869506491441658587}

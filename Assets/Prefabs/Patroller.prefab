@@ -46,7 +46,7 @@ GameObject:
   - component: {fileID: 2351748410786953483}
   - component: {fileID: 6799913352612105066}
   - component: {fileID: 1535620513129545467}
-  - component: {fileID: 3742575219599090564}
+  - component: {fileID: -1310107340124342228}
   m_Layer: 0
   m_Name: Patroller
   m_TagString: Untagged
@@ -120,7 +120,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6541052378821883459, guid: 2dde288377516ce488c77bb4fb3f7c7f, type: 3}
+  m_Sprite: {fileID: 7237517497663130489, guid: d327726b836d54b4fa5c0ee21507d2c9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -168,8 +168,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0}
-    oldSize: {x: 1.76, y: 2}
+    pivot: {x: 0.47, y: 0.125}
+    oldSize: {x: 2.4615386, y: 2.4615386}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -235,7 +235,7 @@ AudioSource:
   m_GameObject: {fileID: 2877289457994754127}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -3381292536572917631, guid: 1db6f7beb047ba747a324db26b89cf32, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -343,7 +343,7 @@ MonoBehaviour:
     m_Bits: 64
   checkInterval: 0.15
   Facing: 1
---- !u!114 &3742575219599090564
+--- !u!114 &-1310107340124342228
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -357,20 +357,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PatrollerAI
   spriteFacesRight: 1
   warnColor: {r: 1, g: 0, b: 0, a: 1}
-  warnClip: {fileID: 0}
-  damage: 1
+  warnClip: {fileID: 8300000, guid: 2302e41f04e5baa42aa6b312d38f7ea4, type: 3}
+  enemyStats: {fileID: 11400000, guid: ded382850563dda4b91545be634a2262, type: 2}
   stateLabel: {fileID: 0}
-  points:
-  - {fileID: 0}
-  - {fileID: 0}
-  patrolSpeed: 1.5
-  chaseSpeed: 4
-  loseTime: 2
-  attackRange: 1.2
-  strikeReach: 1.5
-  windUp: 0.5
-  recovery: 0.7
-  cooldown: 1.2
+  points: []
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  edgeCheckForward: 0.6
+  edgeCheckDown: 1.5
 --- !u!1 &9131696316028959430
 GameObject:
   m_ObjectHideFlags: 0
