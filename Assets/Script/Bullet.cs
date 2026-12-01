@@ -14,6 +14,11 @@ public class Bullet : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         Boss boss = other.GetComponent<Boss>();
-        if (boss != null) { boss.TakeHit(); Destroy(gameObject); }
+        if (boss != null)
+        {
+            JuiceFx.Hit(other.ClosestPoint(transform.position));   // sparks where the bullet touched
+            boss.TakeHit();
+            Destroy(gameObject);
+        }
     }
 }

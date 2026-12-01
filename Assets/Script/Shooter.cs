@@ -36,6 +36,10 @@ public class Shooter : MonoBehaviour
         {
             bullet.speed = playerStats.bulletSpeed;
         }
-        if (src != null && shootClip != null) src.PlayOneShot(shootClip);
+        if (src != null && shootClip != null)
+        {
+            src.pitch = Random.Range(0.92f, 1.08f);
+            src.PlayOneShot(shootClip);
+        }
     }
 }

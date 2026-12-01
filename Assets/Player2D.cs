@@ -14,6 +14,7 @@ public class Player2D : MonoBehaviour
     Shooter shooter;
     Health health;
     AudioSource src;
+    Collider2D col;
 
     Vector2 move;
     float facing = 1f;
@@ -33,6 +34,7 @@ public class Player2D : MonoBehaviour
         shooter = GetComponent<Shooter>();
         health = GetComponent<Health>();
         src = GetComponent<AudioSource>();
+        col = GetComponent<Collider2D>();
         if (health != null && playerStats != null)
 {
     health.Configure(
@@ -69,7 +71,12 @@ if (shooter != null && playerStats != null)
                 rb.linearVelocity.x,
                 playerStats.jumpForce
             ); onGround = false;
-            if (src != null && jumpClip != null) src.PlayOneShot(jumpClip);
+            JuiceFx.Dust(Feet);
+            if (src != null && jumpClip != null)
+            {
+                src.pitch = Random.Range(0.92f, 1.08f);
+                src.PlayOneShot(jumpClip);
+            }
         }
     }
 
@@ -87,7 +94,10 @@ if (shooter != null && playerStats != null)
         else if (move.x < -0.01f) { sr.flipX = true; facing = -1f; }
 
         if (transform.position.y < -10f)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        {
+            if (health != null) health.Die();
+            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 
     void FixedUpdate()
@@ -102,6 +112,7 @@ if (shooter != null && playerStats != null)
     {
         if (other.CompareTag("Coin"))
         {
+            JuiceFx.Coin(other.transform.position);
             Destroy(other.gameObject);
             coins++;
             if (health != null) health.PlayPickup();
@@ -112,8 +123,17 @@ if (shooter != null && playerStats != null)
 
     void OnCollisionEnter2D(Collision2D other)
     {
-        if (other.gameObject.CompareTag("Ground")) onGround = true;
+        if (other.gameObject.CompareTag("Ground"))
+        {
+            // landing dust only after a real fall, not when walking onto a block
+            if (!onGround && other.relativeVelocity.y > 4f) JuiceFx.Dust(Feet);
+            onGround = true;
+        }
     }
+
+    Vector3 Feet => col != null
+        ? new Vector3(transform.position.x, col.bounds.min.y, 0f)
+        : transform.position;
 
     void OnCollisionStay2D(Collision2D other)
     {

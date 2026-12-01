@@ -82,9 +82,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7382324285691210398, guid: 0db222f597b7c4e408916035b655a86f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b1438f915e028804b80eb62919e887a1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -170,5 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc5f2399e4c1b19429c2b8da5f6a8ba4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombHazard
+  itemData: {fileID: 0}
   explosionPrefab: {fileID: 0}
   explosionClip: {fileID: 8300000, guid: cb0517ec867e0354a9ea1bbedcc4ff7d, type: 3}
+  incomingClip: {fileID: 8300000, guid: ca36e63f112c4514e82044910295e1e4, type: 3}
